@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Interactif de Témara - Richesse Culturelle et Touristique</title>
+    <!-- Leaflet CSS pour la carte -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""/>
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Variables de couleurs */
+        :root {
+            --primary: #1a5f7a;
+            --secondary: #57cc99;
+            --accent: #ff9a3c;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            color: var(--dark);
+            background-color: #f5f7fa;
+            line-height: 1.6;
+        }
+
+        /* Header et Navigation */
+        header {
+            background: linear-gradient(to right, var(--primary), #2a8cb3);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                        url('https://images.unsplash.com/photo-1580502304784-8985b7eb7260?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 5rem 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero h2 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Sections générales */
+        section {
+            padding: 3rem 0;
+        }
+
+        section h2 {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: var(--primary);
+            position: relative;
+        }
+
+        section h2:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: var(--accent);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        /* Section présentation */
+        .presentation-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .presentation-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .presentation-stats {
+            flex: 1;
+            min-width: 300px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Section lieux à visiter */
+        .places-filter {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .places-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .place-card .card-content h3 {
+            color: var(--primary);
+            margin-bottom: 0.8rem;
+        }
+
+        .place-location {
+            color: var(--secondary);
+            font-weight: 500;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .place-tag {
+            display: inline-block;
+            background-color: #e9f5f9;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* Section carte interactive */
+        .map-section {
+            background-color: #e9f5f9;
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .map-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .map-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .map-btn:hover {
+            background-color: #13455a;
+        }
+
+        /* Section itinéraires */
+        .itinerary-filter {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .itinerary-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .itinerary-card {
+            position: relative;
+        }
+
+        .itinerary-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--accent);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .itinerary-steps {
+            margin-top: 1rem;
+        }
+
+        .itinerary-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            background-color: var(--secondary);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .itinerary-duration {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #555;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+            
+            nav ul {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: var(--primary);
+                flex-direction: column;
+                padding: 1rem 0;
+            }
+            
+            nav ul.show {
+                display: flex;
+            }
+            
+            nav ul li {
+                margin: 0;
+                text-align: center;
+            }
+            
+            nav ul li a {
+                display: block;
+                padding: 0.8rem 0;
+            }
+            
+            .mobile-menu {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 3rem 1rem;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            section {
+                padding: 2rem 0;
+            }
+            
+            .presentation-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .places-container, .itinerary-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header avec navigation -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-map-marked-alt fa-2x"></i>
+                <h1>Guide de Témara</h1>
+            </div>
+            <div class="mobile-menu" id="mobileMenu">
+                <i class="fas fa-bars"></i>
+            </div>
+            <nav>
+                <ul id="navMenu">
+                    <li><a href="#presentation" class="active">Présentation</a></li>
+                    <li><a href="#lieux">Lieux à visiter</a></li>
+                    <li><a href="#carte">Carte interactive</a></li>
+                    <li><a href="#itineraire">Itinéraires</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>Découvrez les richesses de Témara</h2>
+            <p>Une ville au patrimoine culturel et naturel exceptionnel, située sur la côte atlantique du Maroc, à proximité de la capitale Rabat.</p>
+            <a href="#presentation" class="map-btn">
+                <i class="fas fa-arrow-down"></i> Explorer la ville
+            </a>
+        </div>
+    </section>
+
+    <!-- Section Présentation -->
+    <section id="presentation">
+        <div class="container">
+            <h2>Présentation de Témara</h2>
+            <div class="presentation-content">
+                <div class="presentation-text">
+                    <div class="card">
+                        <div class="card-content">
+                            <h3>Histoire et Géographie</h3>
+                            <p>Témara est une ville côtière marocaine située dans la région de Rabat-Salé-Kénitra, à environ 10 km au sud de Rabat. Elle s'étend sur une superficie de 3 700 hectares et compte une population d'environ 300 000 habitants.</p>
+                            <p>La ville doit son nom à la tribu berbère "Tmara" qui habitait la région. Son histoire remonte à l'époque médiévale, avec des traces d'occupation phénicienne et romaine. Témara a connu un développement significatif au cours des dernières décennies, devenant une ville résidentielle importante tout en préservant ses sites naturels et historiques.</p>
+                            <p>Avec sa plage de sable fin s'étendant sur 7 km, ses forêts de pin et d'eucalyptus, et son patrimoine historique, Témara offre une qualité de vie exceptionnelle et de multiples attractions touristiques.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="presentation-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h4>Population</h4>
+                        <p>~300 000 habitants</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <h4>Superficie</h4>
+                        <p>37 km²</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-umbrella-beach"></i>
+                        <h4>Plage</h4>
+                        <p>7 km de côte</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-tree"></i>
+                        <h4>Espaces verts</h4>
+                        <p>Forêts et parcs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Lieux à visiter -->
+    <section id="lieux">
+        <div class="container">
+            <h2>Lieux à visiter</h2>
+            <div class="places-filter">
+                <button class="filter-btn active" data-filter="all">Tous les lieux</button>
+                <button class="filter-btn" data-filter="nature">Nature</button>
+                <button class="filter-btn" data-filter="culture">Culture & Histoire</button>
+                <button class="filter-btn" data-filter="plage">Plages</button>
+            </div>
+            <div class="places-container">
+                <!-- Lieu 1 -->
+                <div class="place-card card" data-category="plage">
+                    <img src="./temara plage.jpg" alt="Plage de Témara" class="card-img">
+                    <div class="card-content">
+                        <h3>Plage de Témara</h3>
+                        
+                        <p>Une magnifique plage de sable fin s'étendant sur 7 km, idéale pour la baignade, les sports nautiques et les promenades en bord de mer. La plage est équipée d'infrastructures modernes et surveillée en saison estivale.</p>
+                        <span class="place-tag">Plage</span>
+                    </div>
+                </div>
+                
+                <!-- Lieu 2 -->
+                <div class="place-card card" data-category="nature">
+                    <img src="./foret de temara.jpg" alt="Forêt de Témara" class="card-img">
+                    <div class="card-content">
+                        <h3>Forêt de Témara</h3>
+                        
+                        <p>Un espace naturel exceptionnel composé principalement de pins et d'eucalyptus. Parfait pour les randonnées, le pique-nique et l'observation de la faune et la flore locales. Des sentiers balisés permettent de découvrir la forêt en toute sécurité.</p>
+                        <span class="place-tag">Nature</span>
+                    </div>
+                </div>
+                
+                <!-- Lieu 3 -->
+                <div class="place-card card" data-category="culture">
+                    <img src="./souq.jpg" alt="Souk de Témara" class="card-img">
+                    <div class="card-content">
+                        <h3>Souk de Témara</h3>
+    
+                        <p>Un marché traditionnel animé où vous pourrez découvrir l'artisanat local, les produits du terroir et l'authentique ambiance marocaine. Le souk est particulièrement vivant le jeudi et le dimanche.</p>
+                        <span class="place-tag">Culture</span>
+                    </div>
+                </div>
+                
+                
+                
+                <!-- Lieu 5 - NOUVEAU -->
+                <div class="place-card card" data-category="culture">
+                    <img src="./grand mosqué.jpg" alt="Mosquée de Témara" class="card-img">
+                    <div class="card-content">
+                        <h3>Grande Mosquée de Témara</h3>
+                        
+                        <p>Un édifice religieux majestueux qui combine l'architecture traditionnelle marocaine avec des éléments modernes. La mosquée est un point de repère important de la ville et un lieu de spiritualité pour les habitants.</p>
+                        <span class="place-tag">Culture</span>
+                    </div>
+                </div>
+                
+                <!-- Lieu 6 - NOUVEAU -->
+                <div class="place-card card" data-category="nature">
+                    <img src="./park sidi yahya.jpg" alt="Parc côtier" class="card-img">
+                    <div class="card-content">
+                        <h3>Parc Côtier de Sidi Yahya</h3>
+                        
+                        <p>Un parc aménagé le long de la côte avec des aires de jeux pour enfants, des pistes cyclables, et des espaces de pique-nique. Parfait pour une journée en famille avec une vue imprenable sur l'océan Atlantique.</p>
+                        <span class="place-tag">Nature</span>
+                    </div>
+                </div>
+                
+                
+                
+                <!-- Lieu 8 - NOUVEAU -->
+                <div class="place-card card" data-category="plage">
+                    <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" alt="Plage des surfeurs" class="card-img">
+                    <div class="card-content">
+                        <h3>Plage des Surfeurs</h3>
+                        
+                        <p>Spot de surf réputé avec des vagues adaptées aux débutants comme aux surfeurs expérimentés. Des écoles de surf proposent des cours et des locations de matériel. Une ambiance détendue et sportive.</p>
+                        <span class="place-tag">Plage</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Carte interactive -->
+    <section id="carte" class="map-section">
+        <div class="container">
+            <h2>Carte Interactive de Témara</h2>
+            <div id="map"></div>
+            <div class="map-controls">
+                <button class="map-btn" id="showPlaces">
+                    <i class="fas fa-landmark"></i> Voir les lieux d'intérêt
+                </button>
+                <button class="map-btn" id="showBeach">
+                    <i class="fas fa-umbrella-beach"></i> Plages
+                </button>
+                <button class="map-btn" id="showForest">
+                    <i class="fas fa-tree"></i> Zones naturelles
+                </button>
+                <button class="map-btn" id="showCulture">
+                    <i class="fas fa-monument"></i> Sites culturels
+                </button>
+                <button class="map-btn" id="resetMap">
+                    <i class="fas fa-sync-alt"></i> Réinitialiser
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Itinéraires -->
+    <section id="itineraire">
+        <div class="container">
+            <h2>Suggestions d'itinéraires</h2>
+            <div class="itinerary-filter">
+                <button class="filter-btn active" data-filter="all">Tous</button>
+                <button class="filter-btn" data-filter="journee">Journée</button>
+                <button class="filter-btn" data-filter="weekend">Week-end</button>
+                <button class="filter-btn" data-filter="famille">Familial</button>
+                <button class="filter-btn" data-filter="romantique">Romantique</button>
+            </div>
+            <div class="itinerary-container">
+                <!-- Itinéraire 1 -->
+                <div class="itinerary-card card" data-category="journee">
+                    <div class="itinerary-tag">Journée découverte</div>
+                    <div class="card-content">
+                        <h3>Circuit Nature et Patrimoine</h3>
+                        <p>Une journée complète pour découvrir les trésors naturels et historiques de Témara.</p>
+                        <div class="itinerary-steps">
+                            <div class="itinerary-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">Matin : Visite de la forêt de Témara et randonnée sur les sentiers balisés</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Déjeuner : Pause déjeuner dans un restaurant local avec spécialités marocaines</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">Après-midi : Découverte du souk traditionnel et shopping d'artisanat</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">Soirée : Balade au coucher du soleil sur la plage de Témara</div>
+                            </div>
+                        </div>
+                        <div class="itinerary-duration">
+                            <i class="far fa-clock"></i> Durée : 1 journée complète
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Itinéraire 2 -->
+                <div class="itinerary-card card" data-category="famille">
+                    <div class="itinerary-tag">Familial</div>
+                    <div class="card-content">
+                        <h3>Week-end en Famille</h3>
+                        <p>Un programme adapté aux familles avec enfants pour profiter de Témara en toute détente.</p>
+                        <div class="itinerary-steps">
+                            <div class="itinerary-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">Samedi matin : Jeux et pique-nique en forêt avec aires aménagées</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Samedi après-midi : Baignade et châteaux de sable sur la plage surveillée</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">Dimanche matin : Visite éducative au centre d'interprétation de la nature</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">Dimanche après-midi : Balade à vélo sur la piste cyclable en bord de mer</div>
+                            </div>
+                        </div>
+                        <div class="itinerary-duration">
+                            <i class="far fa-clock"></i> Durée : 2 jours
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Itinéraire 3 - NOUVEAU -->
+                <div class="itinerary-card card" data-category="romantique">
+                    <div class="itinerary-tag">Romantique</div>
+                    <div class="card-content">
+                        <h3>Échappée Romantique</h3>
+                        <p>Un itinéraire conçu pour les couples souhaitant profiter des plus beaux endroits de Témara.</p>
+                        <div class="itinerary-steps">
+                            <div class="itinerary-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">Matin : Promenade main dans la main dans le parc côtier de Sidi Yahya</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Déjeuner : Repas en terrasse avec vue sur la mer dans un restaurant de la marina</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">Après-midi : Shopping d'artisanat local au village artisanal</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">Soirée : Dîner aux chandelles suivi d'une balade nocturne sur la plage</div>
+                            </div>
+                        </div>
+                        <div class="itinerary-duration">
+                            <i class="far fa-clock"></i> Durée : 1 journée
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Itinéraire 4 - NOUVEAU -->
+                <div class="itinerary-card card" data-category="weekend">
+                    <div class="itinerary-tag">Sport & Aventure</div>
+                    <div class="card-content">
+                        <h3>Week-end Sportif</h3>
+                        <p>Pour les amateurs de sport et de sensations fortes qui veulent découvrir Témara activement.</p>
+                        <div class="itinerary-steps">
+                            <div class="itinerary-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">Samedi matin : Cours de surf à la plage des Surfeurs</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Samedi après-midi : Randonnée VTT dans la forêt de Témara</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">Dimanche matin : Séance de yoga sur la plage au lever du soleil</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">Dimanche après-midi : Kayak de mer le long de la côte</div>
+                            </div>
+                        </div>
+                        <div class="itinerary-duration">
+                            <i class="far fa-clock"></i> Durée : 2 jours
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Itinéraire 5 - NOUVEAU -->
+                <div class="itinerary-card card" data-category="journee">
+                    <div class="itinerary-tag">Culture & Histoire</div>
+                    <div class="card-content">
+                        <h3>Immersion Culturelle</h3>
+                        <p>Découverte approfondie du patrimoine culturel et religieux de Témara.</p>
+                        <div class="itinerary-steps">
+                            <div class="itinerary-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">Matin : Visite de la Grande Mosquée de Témara (extérieur)</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Midi : Déjeuner de spécialités locales dans un restaurant traditionnel</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">Après-midi : Exploration du souk et visite du village artisanal</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">Soirée : Spectacle de musique gnawa et dîner dans une maison d'hôte</div>
+                            </div>
+                        </div>
+                        <div class="itinerary-duration">
+                            <i class="far fa-clock"></i> Durée : 1 journée
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Itinéraire 6 - NOUVEAU -->
+                <div class="itinerary-card card" data-category="weekend">
+                    <div class="itinerary-tag">Détente & Bien-être</div>
+                    <div class="card-content">
+                        <h3>Retraite Bien-être</h3>
+                        <p>Un week-end pour se ressourcer et se reconnecter avec soi-même dans le cadre apaisant de Témara.</p>
+                        <div class="itinerary-steps">
+                            <div class="itinerary-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">Samedi matin : Méditation guidée en forêt</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Samedi après-midi : Massage traditionnel et soins au hammam local</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">Dimanche matin : Marche consciente sur la plage au lever du soleil</div>
+                            </div>
+                            <div class="itinerary-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">Dimanche après-midi : Atelier de cuisine marocaine healthy</div>
+                            </div>
+                        </div>
+                        <div class="itinerary-duration">
+                            <i class="far fa-clock"></i> Durée : 2 jours
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Guide de Témara</h3>
+                    <p>Découvrez les richesses culturelles, historiques et naturelles de la ville de Témara à travers notre guide interactif.</p>
+                    <div style="margin-top: 1rem;">
+                        <a href="#" style="color: white; margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color: white; margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color: white; margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Liens rapides</h3>
+                    <ul class="footer-links">
+                        <li><a href="#presentation">Présentation de la ville</a></li>
+                        <li><a href="#lieux">Lieux à visiter</a></li>
+                        <li><a href="#carte">Carte interactive</a></li>
+                        <li><a href="#itineraire">Itinéraires suggérés</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt" style="margin-right: 10px;"></i> Témara, Maroc</li>
+                        <li><i class="fas fa-phone" style="margin-right: 10px;"></i> +212 6 78 88 71 13</li>
+                        <li><i class="fas fa-envelope" style="margin-right: 10px;"></i> info@guide-temara.ma</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 Guide Interactif de Témara. </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS pour la carte -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+
+    <script>
+        // Initialisation de la carte
+        const map = L.map('map').setView([33.9275, -6.9375], 12);
+
+        // Ajout des tuiles OpenStreetMap
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Points d'intérêt sur la carte (augmentés)
+        const places = [
+            {
+                name: "Plage de Témara",
+                coords: [33.936, -6.959],
+                type: "beach",
+                description: "Plage de sable fin de 7km de long, idéale pour la baignade et les sports nautiques.",
+                category: "plage"
+            },
+            {
+                name: "Forêt de Témara",
+                coords: [33.910, -6.915],
+                type: "forest",
+                description: "Espace naturel de pins et d'eucalyptus parfait pour les randonnées.",
+                category: "nature"
+            },
+            {
+                name: "Souk de Témara",
+                coords: [33.926, -6.913],
+                type: "culture",
+                description: "Marché traditionnel animé avec produits locaux et artisanat.",
+                category: "culture"
+            },
+            {
+                name: "Centre-ville",
+                coords: [33.925, -6.910],
+                type: "culture",
+                description: "Zone commerciale et administrative de Témara.",
+                category: "modern"
+            },
+            {
+                name: "Port de pêche",
+                coords: [33.943, -6.965],
+                type: "beach",
+                description: "Port traditionnel où vous pouvez acheter du poisson frais.",
+                category: "plage"
+            },
+            {
+                name: "Parc municipal",
+                coords: [33.920, -6.925],
+                type: "forest",
+                description: "Espace vert avec aires de jeux et de pique-nique.",
+                category: "nature"
+            },
+            {
+                name: "Marina de Témara",
+                coords: [33.940, -6.950],
+                type: "modern",
+                description: "Port de plaisance moderne avec restaurants et promenades.",
+                category: "modern"
+            },
+            {
+                name: "Grande Mosquée",
+                coords: [33.928, -6.908],
+                type: "culture",
+                description: "Édifice religieux majestueux au cœur de la ville.",
+                category: "culture"
+            },
+            {
+                name: "Parc Côtier Sidi Yahya",
+                coords: [33.932, -6.955],
+                type: "nature",
+                description: "Parc aménagé avec pistes cyclables et vue sur l'océan.",
+                category: "nature"
+            },
+            {
+                name: "Village Artisanal",
+                coords: [33.930, -6.905],
+                type: "culture",
+                description: "Centre dédié à l'artisanat marocain traditionnel.",
+                category: "culture"
+            },
+            {
+                name: "Plage des Surfeurs",
+                coords: [33.916, -6.970],
+                type: "beach",
+                description: "Spot de surf réputé pour débutants et confirmés.",
+                category: "plage"
+            }
+        ];
+
+        // Marqueurs pour chaque lieu
+        const markers = [];
+        const markersLayer = L.layerGroup().addTo(map);
+
+        // Icônes personnalisées
+        const beachIcon = L.divIcon({
+            className: 'custom-icon',
+            html: '<i class="fas fa-umbrella-beach" style="color: #57cc99; font-size: 24px;"></i>',
+            iconSize: [30, 30]
+        });
+
+        const forestIcon = L.divIcon({
+            className: 'custom-icon',
+            html: '<i class="fas fa-tree" style="color: #2d8b4e; font-size: 24px;"></i>',
+            iconSize: [30, 30]
+        });
+
+        const cultureIcon = L.divIcon({
+            className: 'custom-icon',
+            html: '<i class="fas fa-landmark" style="color: #ff9a3c; font-size: 24px;"></i>',
+            iconSize: [30, 30]
+        });
+
+        const modernIcon = L.divIcon({
+            className: 'custom-icon',
+            html: '<i class="fas fa-building" style="color: #1a5f7a; font-size: 24px;"></i>',
+            iconSize: [30, 30]
+        });
+
+        // Ajout des marqueurs sur la carte
+        places.forEach(place => {
+            let icon;
+            if (place.type === "beach") icon = beachIcon;
+            else if (place.type === "forest") icon = forestIcon;
+            else if (place.type === "culture") icon = cultureIcon;
+            else icon = modernIcon;
+
+            const marker = L.marker(place.coords, { icon: icon })
+                .bindPopup(`<b>${place.name}</b><br>${place.description}`)
+                .addTo(markersLayer);
+            
+            markers.push({
+                marker: marker,
+                type: place.type,
+                category: place.category
+            });
+        });
+
+        // Gestion des contrôles de la carte
+        document.getElementById('showPlaces').addEventListener('click', function() {
+            markersLayer.addTo(map);
+        });
+
+        document.getElementById('showBeach').addEventListener('click', function() {
+            markersLayer.clearLayers();
+            markers.forEach(item => {
+                if (item.type === 'beach') {
+                    item.marker.addTo(markersLayer);
+                }
+            });
+            markersLayer.addTo(map);
+        });
+
+        document.getElementById('showForest').addEventListener('click', function() {
+            markersLayer.clearLayers();
+            markers.forEach(item => {
+                if (item.type === 'forest') {
+                    item.marker.addTo(markersLayer);
+                }
+            });
+            markersLayer.addTo(map);
+        });
+
+        document.getElementById('showCulture').addEventListener('click', function() {
+            markersLayer.clearLayers();
+            markers.forEach(item => {
+                if (item.type === 'culture') {
+                    item.marker.addTo(markersLayer);
+                }
+            });
+            markersLayer.addTo(map);
+        });
+
+        document.getElementById('resetMap').addEventListener('click', function() {
+            markersLayer.clearLayers();
+            markers.forEach(item => {
+                item.marker.addTo(markersLayer);
+            });
+            map.setView([33.9275, -6.9375], 12);
+        });
+
+        // Filtrage des lieux
+        const filterButtons = document.querySelectorAll('.places-filter .filter-btn');
+        const placeCards = document.querySelectorAll('.place-card');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Retirer la classe active de tous les boutons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                // Ajouter la classe active au bouton cliqué
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                placeCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Filtrage des itinéraires
+        const itineraryFilterButtons = document.querySelectorAll('.itinerary-filter .filter-btn');
+        const itineraryCards = document.querySelectorAll('.itinerary-card');
+        
+        itineraryFilterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Retirer la classe active de tous les boutons
+                itineraryFilterButtons.forEach(btn => btn.classList.remove('active'));
+                // Ajouter la classe active au bouton cliqué
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                itineraryCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Navigation fluide
+        document.querySelectorAll('nav a, .hero a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                if (this.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Mise à jour du menu actif
+                    document.querySelectorAll('nav a').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Menu mobile
+        const mobileMenuBtn = document.getElementById('mobileMenu');
+        const navMenu = document.getElementById('navMenu');
+
+        mobileMenuBtn.addEventListener('click', function() {
+            navMenu.classList.toggle('show');
+            mobileMenuBtn.innerHTML = navMenu.classList.contains('show') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+
+        // Fermer le menu mobile lors du clic sur un lien
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 992) {
+                    navMenu.classList.remove('show');
+                    mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            });
+        });
+
+        // Mise à jour du menu actif lors du défilement
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section[id]');
+            const scrollPosition = window.scrollY + 100;
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.offsetHeight;
+                const sectionId = section.getAttribute('id');
+
+                if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                    document.querySelectorAll('nav a').forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${sectionId}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
